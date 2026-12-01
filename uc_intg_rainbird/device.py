@@ -27,6 +27,7 @@ class RainbirdDevice(PollingDevice):
         self._device_config = device_config
         self._client: RainbirdClient | None = None
         self._connect_lock: asyncio.Lock = asyncio.Lock()
+        self._lifecycle_lock: asyncio.Lock = asyncio.Lock()
         self._state: str = STATE_UNAVAILABLE
 
         self.model: str = device_config.model or ""
@@ -59,6 +60,10 @@ class RainbirdDevice(PollingDevice):
     @property
     def default_duration(self) -> int:
         return self._device_config.default_duration
+
+    async def connect(self) -> bool:
+        async with self._lifecycle_lock:
+            return await super().connect()
 
     async def establish_connection(self) -> RainbirdClient:
         # Never raise when the controller is unreachable: the framework does not
@@ -130,12 +135,13 @@ class RainbirdDevice(PollingDevice):
             raise ConnectionError(f"Failed to read controller state: {err}") from err
 
     async def disconnect(self) -> None:
-        async with self._connect_lock:
-            if self._client is not None:
-                await self._client.close()
-                self._client = None
-        self._state = STATE_UNAVAILABLE
-        await super().disconnect()
+        async with self._lifecycle_lock:
+            async with self._connect_lock:
+                if self._client is not None:
+                    await self._client.close()
+                    self._client = None
+            self._state = STATE_UNAVAILABLE
+            await super().disconnect()
 
     async def start_zone(self, zone: int, minutes: int | None = None) -> bool:
         duration = minutes if minutes and minutes > 0 else self.default_duration

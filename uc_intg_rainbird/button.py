@@ -7,6 +7,7 @@ from ucapi import StatusCodes, button
 from ucapi_framework import ButtonEntity
 
 from uc_intg_rainbird.config import RainbirdConfig
+from uc_intg_rainbird.const import STATE_ON
 from uc_intg_rainbird.device import RainbirdDevice
 
 _LOG = logging.getLogger(__name__)
@@ -19,6 +20,11 @@ class StopButton(ButtonEntity):
         self._device = device
         entity_id = f"button.{device_config.identifier}.stop"
         super().__init__(entity_id, f"{device_config.name} Stop Watering", cmd_handler=self._handle_command)
+        self.subscribe_to_device(device)
+
+    async def sync_state(self) -> None:
+        state = button.States.AVAILABLE if self._device.state == STATE_ON else button.States.UNAVAILABLE
+        self.update({button.Attributes.STATE: state})
 
     async def _handle_command(self, entity: Any, cmd_id: str, params: dict | None = None, *_a: Any) -> StatusCodes:
         if cmd_id == button.Commands.PUSH:

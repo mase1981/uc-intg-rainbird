@@ -22,6 +22,7 @@ Rain Bird irrigation controllers that use an **LNK** or **LNK2 Wi-Fi module** fo
 - **💧 Zone switches** - one switch per irrigation zone. Turn a zone on to start watering for your default duration; turn it off to stop all watering.
 - **⏹️ Stop button** - stop watering on every zone at once.
 - **🌧️ Rain delay selector** - set the rain delay from 0 to 14 days, and see the current setting.
+- **🔢 Rain delay number** - the same 0 to 14 day rain delay as a slider (requires Remote firmware 2.14.0 or newer).
 - **📊 Sensors** - rain sensor (Wet/Dry), the currently running zone, remaining rain-delay days, and the controller model.
 - **🔒 Fully local** - direct LAN control, no Rain Bird account and no cloud in the loop.
 - **Multi-device** - add each Rain Bird controller on your network.
@@ -112,6 +113,7 @@ For each device the integration creates:
 | **Zone switches** (`<name> Zone N`) | Start a zone for the default duration; turn off to stop all watering. |
 | **Stop button** (`<name> Stop Watering`) | Stop watering on every zone. |
 | **Select** (`<name> Rain Delay`) | Set the rain delay (0–14 days) and view the current value. |
+| **Number** (`<name> Rain Delay Days`) | Rain delay (0–14 days) as a slider (requires Remote firmware 2.14.0 or newer). |
 | **Sensors** | Rain sensor, active zone, rain-delay days, and controller model. |
 
 ## Troubleshooting
